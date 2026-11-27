@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11120f">
+  <meta name="description" content="Персональный сайт педагога по робототехнике: занятия, проекты учеников и запись.">
+  <title>Юрий Шишкин — педагог по робототехнике</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="news.js" defer></script>
+  <script src="gallery.js" defer></script>
+  <script src="site-config.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="На главную"><span class="brand-icon">Ю<span>.</span></span><span class="brand-name">ЮРИЙ ШИШКИН<br>РОБОТОТЕХНИКА</span></a>
+    <button class="menu-toggle" aria-label="Открыть меню" aria-expanded="false"><span></span><span></span></button>
+    <nav class="nav" aria-label="Главное меню">
+      <a href="#about">О преподавателе</a><a href="#classes">Модули</a><a href="#gallery">Фотогалерея</a><a href="#journal">Новости</a>
+    </nav>
+    <a class="nav-cta" href="#booking">Записаться <span>↗</span></a>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> ПЕДАГОГ ДОПОЛНИТЕЛЬНОГО ОБРАЗОВАНИЯ</div>
+        <h1>Большие идеи<br>начинаются с<br><span class="highlight">маленькой детали<span class="period">.</span></span></h1>
+        <p class="hero-lead">Я Юрий Шишкин, педагог по робототехнике в «Солнечном городе». Помогаю детям превращать любопытство и инженерные идеи в собственные проекты.</p>
+        <div class="hero-actions"><a class="button button-lime" href="#classes">Найти своё занятие <span>↘</span></a><a class="text-link" href="#projects">Посмотреть проекты <span>↓</span></a></div>
+        <div class="hero-foot"><span class="mono">ОТ ПЕРВОГО ЧЕРТЕЖА ДО ПЕРВОГО ЗАПУСКА</span><span class="scroll-mark"><i></i> ЛИСТАЙТЕ</span></div>
+      </div>
+      <div class="hero-art" aria-label="Фотография сборки робота в мастерской">
+        <div class="photo-halo"></div><div class="photo-orbit"></div>
+        <img class="hero-photo" src="assets/robotics-workshop.png" alt="Руки собирают небольшого робота в светлой мастерской">
+        <div class="photo-sticker sticker-spark">✳</div>
+        <div class="photo-sticker sticker-label mono">ИДЕЯ → ПРОТОТИП → ЗАПУСК</div>
+        <div class="float-tag tag-top"><span class="tag-icon">⌘</span><span><b>СОБИРАЕМ</b><small>из настоящих деталей</small></span></div>
+        <div class="float-tag tag-bottom"><span class="tag-icon lime-icon">✳</span><span><b>ПРОБУЕМ</b><small>и находим решение</small></span></div>
+        <div class="art-caption mono">FIG. 01 — ПЕРВЫЙ ПРОТОТИП</div>
+      </div>
+      <div class="hero-number mono">01 <span>/</span> 04</div>
+    </section>
+
+    <section class="ticker" aria-label="Чему учимся"><div class="ticker-track"><span>ДУМАТЬ КАК ИНЖЕНЕР</span><i>✳</i><span>СОБИРАТЬ СВОИМИ РУКАМИ</span><i>✳</i><span>ПРОВЕРЯТЬ ГИПОТЕЗЫ</span><i>✳</i><span>ДУМАТЬ КАК ИНЖЕНЕР</span><i>✳</i><span>СОБИРАТЬ СВОИМИ РУКАМИ</span><i>✳</i><span>ПРОВЕРЯТЬ ГИПОТЕЗЫ</span><i>✳</i></div></section>
+
+    <section class="intro section wrap" id="about">
+      <div class="section-kicker"><span class="mono">01 / О ПРЕПОДАВАТЕЛЕ</span><span class="kicker-line"></span></div>
+      <div class="intro-grid"><h2>Учиться — это<br><span class="muted-text">создавать.</span></h2><div class="intro-copy"><p class="large-copy">Меня зовут <span class="edit-highlight">Юрий Александрович Шишкин</span>. Я педагог дополнительного образования по робототехнике в ГБОУ ДАТ «Солнечный город».</p><p class="small-copy">У меня высшее образование — магистратура по направлению «Мехатроника и робототехника» — и пять лет педагогического стажа. На занятиях дети исследуют, конструируют и воплощают собственные идеи в инженерных проектах.</p><a class="under-link" href="#booking">Давайте знакомиться <span>↗</span></a></div><aside class="teacher-card"><div class="teacher-photo" role="img" aria-label="Место для фотографии Юрия Шишкина"><div class="camera-mark">◎</div><span>ВАШЕ ФОТО</span><small>Добавьте портрет, чтобы<br>познакомиться поближе</small></div><p>Юрий Александрович Шишкин</p></aside></div>
+      <div class="value-row"><div class="value-item"><span class="value-symbol">◉</span><div><b>Сначала интерес</b><p>Начинаем с вопроса, на который правда хочется найти ответ.</p></div></div><div class="value-item"><span class="value-symbol">⌁</span><div><b>Учимся в процессе</b><p>Пробуем, ошибаемся, переделываем — и понимаем, почему работает.</p></div></div><div class="value-item"><span class="value-symbol">✳</span><div><b>Своими руками</b><p>В финале у каждой идеи есть форма, движение и автор.</p></div></div></div>
+    </section>
+
+    <section class="classes section" id="classes"><div class="wrap"><div class="section-kicker"><span class="mono">02 / МОДУЛИ ОБУЧЕНИЯ</span><span class="kicker-line"></span><span class="mono kicker-note">ТРИ ВОЗРАСТНЫЕ ГРУППЫ</span></div>
+      <div class="section-heading"><h2 class="curriculum-title">Чему учатся<br>на робототехнике<span class="highlight">?</span></h2><p>Очные занятия — в группах и индивидуально. Модули ниже — черновая структура; её можно скорректировать под вашу программу и оборудование.</p></div>
+      <div class="class-grid">
+        <article class="class-card card-purple"><div class="card-meta mono"><span>МЛАДШАЯ ГРУППА</span><span>01</span></div><div class="card-visual visual-blocks"><i></i><i></i><i></i><span class="plus">+</span></div><div class="card-age">8—10 <small>ЛЕТ</small></div><h3>Первое знакомство с роботами</h3><ul class="module-list"><li>Конструктор и простые механизмы</li><li>Движение, моторы и датчики</li><li>Первые алгоритмы и команды</li><li>Сборка и запуск своей модели</li></ul><div class="card-bottom"><span class="mono">ИГРАЕМ · ИССЛЕДУЕМ</span><span class="card-arrow">✳</span></div></article>
+        <article class="class-card card-lime"><div class="card-meta mono"><span>СРЕДНЯЯ ГРУППА</span><span>02</span></div><div class="card-visual visual-wheel"><div class="wheel"><i></i><i></i><i></i><i></i><b></b></div><span class="wheel-spark">✳</span></div><div class="card-age">11—13 <small>ЛЕТ</small></div><h3>Роботы и управление</h3><ul class="module-list"><li>Механизмы, передачи и конструкции</li><li>Датчики и реакции робота</li><li>Условия, циклы и алгоритмы</li><li>Проектирование и испытания</li></ul><div class="card-bottom"><span class="mono">КОНСТРУИРУЕМ · КОДИРУЕМ</span><span class="card-arrow">✳</span></div></article>
+        <article class="class-card card-blue"><div class="card-meta mono"><span>СТАРШАЯ ГРУППА</span><span>03</span></div><div class="card-visual visual-circuit"><div class="circuit-node n1"></div><div class="circuit-node n2"></div><div class="circuit-node n3"></div><div class="circuit-node n4"></div><div class="circuit-wire w1"></div><div class="circuit-wire w2"></div><div class="circuit-wire w3"></div><span class="circuit-core">RBT</span></div><div class="card-age">14—17 <small>ЛЕТ</small></div><h3>Инженерные системы</h3><ul class="module-list"><li>Мехатронные системы и схемы</li><li>Микроконтроллеры и сенсоры</li><li>Алгоритмы управления</li><li>Собственный проект и защита</li></ul><div class="card-bottom"><span class="mono">ПРОЕКТИРУЕМ · СОЗДАЁМ</span><span class="card-arrow">✳</span></div></article>
+      </div><p class="draft-note"><span>✳</span> Возрастные группы указаны по вашей структуре; модули можно скорректировать под ваши реальные занятия.</p>
+    </div></section>
+
+    <section class="projects section wrap" id="projects"><div class="section-kicker"><span class="mono">03 / ДЕТСКИЕ ПРОЕКТЫ</span><span class="kicker-line"></span><span class="mono kicker-note">ПРИДУМАНО · СОБРАНО · ЗАПУЩЕНО</span></div><div class="section-heading"><h2>У идей есть<br>свой характер<span class="highlight">.</span></h2><p>Каждый проект начинается с детского «а давай попробуем». Вот место для работ ваших учеников.</p></div>
+      <div class="project-grid">
+        <article class="project-card project-large"><div class="project-scene"><img src="assets/robotics-workshop.png" alt="Сборка небольшого робота на рабочем столе"><span class="scene-label mono">МАСТЕРСКАЯ ИДЕЙ</span></div><div class="project-info"><div><span class="mono project-type">ИЛЛЮСТРАТИВНОЕ ФОТО</span><h3>От замысла к прототипу</h3></div><span class="project-num mono">01</span></div><p>Это фото создано для макета. Позже здесь можно показать настоящий проект ученика.</p></article>
+        <article class="project-card"><div class="project-scene"><img src="assets/robot-prototype.png" alt="Собранный мобильный робот с датчиками и цветными проводами"><span class="scene-label mono">ПРОТОТИП</span></div><div class="project-info"><div><span class="mono project-type">ИЛЛЮСТРАТИВНОЕ ФОТО</span><h3>Робот на испытаниях</h3></div><span class="project-num mono">02</span></div><p>Иллюстрация, не работа конкретного ученика. Замените фото на реальные проекты.</p></article>
+      </div><div class="project-foot"><span class="mono">ВАЖНО: ЭТО ИЛЛЮСТРАТИВНЫЕ ПРИМЕРЫ, НЕ РАБОТЫ РЕАЛЬНЫХ УЧЕНИКОВ.</span><a class="under-link" href="#booking">Добавим ваши проекты <span>↗</span></a></div>
+    </section>
+
+    <section class="gallery section" id="gallery"><div class="wrap"><div class="section-kicker"><span class="mono">04 / ФОТОГАЛЕРЕЯ</span><span class="kicker-line"></span><span class="mono kicker-note">ЛАБОРАТОРИЯ В КАДРЕ</span></div><div class="section-heading"><h2>Идеи в работе<span class="highlight">.</span></h2><p>Иллюстрации для макета сайта. Здесь можно разместить ваши фотографии занятий, сборок и готовых проектов.</p></div><div class="gallery-grid" id="gallery-grid"></div><p class="gallery-footnote">Сейчас здесь фотографии-иллюстрации, а не реальные занятия или работы учеников.</p><dialog class="gallery-dialog" id="gallery-dialog" aria-label="Просмотр фотографии"><button class="gallery-close" type="button" aria-label="Закрыть фотографию">×</button><img src="" alt=""><p></p></dialog></div></section>
+
+    <section class="journal section" id="journal"><div class="wrap"><div class="section-kicker"><span class="mono">05 / НОВОСТИ</span><span class="kicker-line"></span><span class="mono kicker-note">ЗАМЕТКИ И СОБЫТИЯ</span></div><div class="section-heading"><h2>Что нового<span class="highlight">?</span></h2><p>Ход занятий, маленькие открытия и поводы гордиться большими идеями.</p></div><div class="journal-list" id="journal-list" aria-live="polite"></div></div></section>
+
+    <section class="booking section wrap" id="booking"><div class="booking-panel"><div class="booking-copy"><div class="eyebrow"><span class="pulse"></span> НАБОР В ГРУППЫ 8—17 ЛЕТ</div><h2>Попробуем<br><span class="highlight">собрать вместе.</span></h2><p>Заполните короткую анкету, чтобы я мог связаться с вами и подсказать подходящую возрастную группу.</p><div class="booking-aside mono"><span>МЛАДШАЯ 8—10</span><i></i><span>СРЕДНЯЯ 11—13</span><i></i><span>СТАРШАЯ 14—17</span></div></div><div class="yandex-form-wrap" id="yandex-form-wrap"><div class="yandex-form-placeholder" id="yandex-form-placeholder"><span class="form-brand mono">ЯНДЕКС ФОРМЫ · НАБОР</span><h3>Анкета записи</h3><p>ФИО ребёнка<br>Возраст<br>Номер телефона родителя</p><span class="form-setup-note">Здесь появится опубликованная форма. Перед запуском добавьте согласие на обработку данных и ссылку на политику учреждения.</span></div><iframe class="yandex-form-frame" id="yandex-form-frame" title="Анкета записи на занятия по робототехнике" loading="lazy" allow="fullscreen" hidden></iframe></div></div></section>
+  </main>
+
+  <footer class="footer wrap"><a class="brand" href="#top"><span class="brand-icon">Ю<span>.</span></span><span class="brand-name">ЮРИЙ ШИШКИН<br>РОБОТОТЕХНИКА</span></a><p>Учимся создавать то, чего ещё не было.</p><div class="footer-right"><span class="mono">ЮРИЙ ШИШКИН · РОБОТОТЕХНИКА © <span id="year"></span></span><a class="back-top mono" href="#top">НАВЕРХ ↑</a></div></footer>
+</body>
+</html>

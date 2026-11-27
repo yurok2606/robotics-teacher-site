@@ -1,0 +1,7 @@
+# Internal Sites metadata and local deployment output
+.openai/
+dist/
+
+# Local editor/OS files
+.DS_Store
+Thumbs.db
