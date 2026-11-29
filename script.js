@@ -7,7 +7,7 @@ const observer = new IntersectionObserver((entries) => {
   }
 }, { threshold: 0.12 });
 
-document.querySelectorAll('.section-kicker, .intro-grid, .value-item, .class-card, .project-card, .gallery-item, .journal-entry, .booking-panel').forEach((element, index) => {
+document.querySelectorAll('.section-heading, .skill-card, .class-card, .project-card, .teacher-copy, .process-steps, .booking-panel').forEach((element, index) => {
   element.classList.add('reveal');
   element.style.transitionDelay = `${Math.min(index % 3, 2) * 80}ms`;
   observer.observe(element);
@@ -34,7 +34,7 @@ const news = Array.isArray(window.SITE_NEWS) ? window.SITE_NEWS : [];
 if (!news.length) {
   const emptyMessage = document.createElement('p');
   emptyMessage.className = 'journal-empty';
-  emptyMessage.textContent = 'Пока здесь тихо. Когда добавите запись в news.js, она появится в этом журнале.';
+  emptyMessage.textContent = 'Скоро здесь появятся новости занятий, истории проектов и открытия нашей лаборатории.';
   journal.append(emptyMessage);
 } else {
   for (const [index, item] of news.entries()) {
