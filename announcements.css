@@ -1,0 +1,22 @@
+.announcements { padding: 48px 0 0; }
+.announcement-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:18px; }
+.announcement-heading h2 { font-size:28px; }
+.announcement-controls { display:flex; gap:8px; }
+.announcement-controls button,.announcement-dot { border:1px solid #bfddeb; background:white; border-radius:24px; padding:8px 15px; font-size:14px; font-weight:800; }
+.announcement-stage { touch-action:pan-y; }
+.announcement-slide { display:grid; grid-template-columns:1.1fr 1fr; min-height:330px; background:#087cc7; color:white; border-radius:30px; overflow:hidden; animation:announcement-enter .45s ease; }
+.announcement-slide.orange { background:#fff0e1; color:#241b16; }
+.announcement-copy { padding:40px; align-self:center; }
+.announcement-copy .eyebrow { color:inherit; opacity:.85; margin-bottom:14px; }
+.announcement-copy h3 { font-size:clamp(28px,3vw,42px); }
+.announcement-copy p:not(.eyebrow) { margin:18px 0 24px; max-width:460px; }
+.announcement-slide .button { background:white; color:#075d97; }
+.announcement-slide.orange .button { background:#087cc7; color:white; }
+.announcement-slide img { width:100%; height:100%; max-height:390px; object-fit:cover; }
+.announcement-slide.no-image { grid-template-columns:1fr; }
+.announcement-dots { display:flex; gap:10px; justify-content:center; margin-top:18px; }
+.announcement-dot { padding:0; width:30px; height:10px; background:#d6eaf6; border:0; }
+.announcement-dot[aria-current="true"] { background:#087cc7; }
+@keyframes announcement-enter { from {opacity:.4; transform:translateX(12px)} to {opacity:1;transform:none} }
+@media(max-width:760px) { .announcements{padding-top:30px}.announcement-heading{align-items:start;flex-direction:column}.announcement-slide{grid-template-columns:1fr}.announcement-copy{padding:26px}.announcement-slide img{height:190px}.announcement-controls button{padding:8px 12px}.announcement-copy p:not(.eyebrow){font-size:16px} }
+@media(prefers-reduced-motion:reduce){.announcement-slide{animation:none}}
