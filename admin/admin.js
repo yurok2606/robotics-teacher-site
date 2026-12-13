@@ -2,19 +2,26 @@
   const repo = 'yurok2606/robotics-teacher-site';
   const api = 'https://api.github.com/repos/' + repo;
   const $ = selector => document.querySelector(selector);
+  $('#editor').append($('#announcements'));
   let token = '';
   let data = {};
   let files = {};
-  let editing = { news: null, gallery: null };
+  const kinds = ['news', 'gallery', 'announcements'];
+  const variables = { news: 'SITE_NEWS', gallery: 'SITE_GALLERY', announcements: 'SITE_ANNOUNCEMENTS' };
+  let editing = { news: null, gallery: null, announcements: null };
+  let busy = false;
   if (!window.isSecureContext) {
     $('#connect').disabled = true;
     $('#token').disabled = true;
     $('#login-status').textContent = 'Для входа требуется защищённое соединение HTTPS. Дождитесь подключения сертификата сайта.';
   }
   async function request(path, options = {}) {
-    const response = await fetch(api + path, { ...options, headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28', ...options.headers } });
+    const response = await fetch(api + path, { cache: 'no-store', ...options, headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token, 'X-GitHub-Api-Version': '2022-11-28', ...options.headers } });
     const body = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(body.message || 'Ошибка GitHub: ' + response.status);
+    if (!response.ok) {
+      const messages = { 401: 'Ключ недействителен или срок его действия истёк', 403: 'Ключу нужен доступ Contents: Read and write к этому репозиторию. Также проверьте лимиты GitHub', 409: 'Материалы уже изменились в другой вкладке. Обновите список и повторите изменение', 404: 'Ключ не имеет доступа к репозиторию или файл отсутствует' };
+      throw new Error(messages[response.status] || body.message || 'Ошибка GitHub: ' + response.status);
+    }
     return body;
   }
   function decode(base64) {
@@ -48,16 +55,17 @@
     return result;
   }
   async function load(kind) {
-    const path = kind === 'news' ? 'news.js' : 'gallery.js';
+    const path = kind + '.js';
     const file = await request('/contents/' + path);
     files[kind] = file;
-    data[kind] = await parseFile(decode(file.content), kind === 'news' ? 'SITE_NEWS' : 'SITE_GALLERY');
+    data[kind] = await parseFile(decode(file.content), variables[kind]);
   }
   async function save(kind) {
-    const variable = kind === 'news' ? 'SITE_NEWS' : 'SITE_GALLERY';
+    const variable = variables[kind];
     const text = 'window.' + variable + ' = ' + JSON.stringify(data[kind], null, 2) + ';\n';
     await request('/contents/' + files[kind].path, { method: 'PUT', body: JSON.stringify({ message: 'Обновить ' + (kind === 'news' ? 'новости' : 'галерею'), content: encode(text), sha: files[kind].sha }) });
-    await load(kind);
+    // A successful write is already confirmed by GitHub. Avoid treating a
+    // subsequent failed read as a failed publication and duplicating a retry.
   }
   async function upload(file) {
     if (!file || !file.size) return '';
@@ -80,21 +88,26 @@
     if (!data[kind].length) { list.textContent = 'Пока нет публикаций.'; return; }
     data[kind].forEach((item, index) => {
       const row = document.createElement('div'); row.className = 'item';
-      const imagePath = kind === 'news' ? item.image : item.src;
+      const imagePath = kind === 'gallery' ? item.src : item.image;
       if (imagePath) { const image = document.createElement('img'); image.src = '../' + imagePath; image.alt = ''; row.append(image); }
       const info = document.createElement('div');
       const title = document.createElement('strong'); title.textContent = item.title;
-      const meta = document.createElement('small'); meta.textContent = kind === 'news' ? item.date : item.category;
+      const meta = document.createElement('small'); meta.textContent = kind === 'news' ? item.date : kind === 'gallery' ? item.category : (item.until ? 'Показывать до ' + item.until : 'Без ограничения даты');
       info.append(title, meta); row.append(info);
       const edit = document.createElement('button'); edit.textContent = 'Изменить'; edit.type = 'button'; edit.className = 'secondary';
       edit.addEventListener('click', () => {
         const form = $('#' + kind + '-form');
+        resetForm(kind);
         editing[kind] = structuredClone(item);
         form.elements.title.value = item.title;
-        form.elements.category.value = item.category || '';
+        if (kind !== 'announcements') form.elements.category.value = item.category || '';
+        if (kind === 'announcements') {
+          for (const name of ['label', 'text', 'button', 'href', 'theme', 'until']) form.elements[name].value = item[name] || (name === 'theme' ? 'blue' : '');
+        }
         if (kind === 'news') { form.elements.date.value = item.date; form.elements.text.value = item.text || ''; }
         form.elements.image.required = false;
         form.querySelector('button').textContent = 'Сохранить изменения';
+        form.querySelector('[data-cancel]').hidden = false;
         form.scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
       row.append(edit);
@@ -107,26 +120,34 @@
     });
   }
   async function perform(action, success) {
+    if (busy) return;
+    busy = true;
     const controls = [...document.querySelectorAll('button')];
+    const previousDisabled = controls.map(element => [element, element.disabled]);
     controls.forEach(button => button.disabled = true);
     $('#status').textContent = 'Сохраняю изменения…';
     try { await action(); $('#status').textContent = success + ' Сайт обновится через несколько минут.'; }
-    catch (error) { $('#status').textContent = 'Не удалось сохранить: ' + error.message + '. Проверьте ключ и попробуйте снова.'; }
-    finally { controls.forEach(button => button.disabled = false); }
+    catch (error) { $('#status').textContent = 'Не удалось сохранить: ' + error.message; }
+    finally { busy = false; previousDisabled.forEach(([element, disabled]) => element.disabled = disabled); }
   }
   $('#connect').addEventListener('click', async () => {
     token = $('#token').value.trim();
+    if (!window.isSecureContext || !token) { $('#login-status').textContent = 'Введите ключ GitHub на странице HTTPS.'; return; }
+    $('#connect').disabled = true;
     $('#login-status').textContent = 'Проверяю доступ…';
     try {
-      await Promise.all([load('news'), load('gallery')]);
+      const identity = await fetch('https://api.github.com/user', { headers: { Authorization: 'Bearer ' + token } });
+      if (!identity.ok) throw new Error('Ключ недействителен или срок его действия истёк');
+      await Promise.all(kinds.map(load));
       $('#token').value = '';
       $('#login').hidden = true; $('#editor').hidden = false; $('#login-status').textContent = '';
-      render('news'); render('gallery');
+      kinds.forEach(render);
     } catch (error) { token = ''; $('#login-status').textContent = 'Не удалось войти: ' + error.message; }
+    finally { $('#connect').disabled = false; }
   });
-  $('#logout').addEventListener('click', () => { token = ''; data = {}; files = {}; editing = { news: null, gallery: null }; document.querySelectorAll('form').forEach(form => form.reset()); $('#editor').hidden = true; $('#login').hidden = false; $('#status').textContent = ''; });
+  $('#logout').addEventListener('click', () => { token = ''; data = {}; files = {}; kinds.forEach(kind => { resetForm(kind); $('#' + kind + '-list').replaceChildren(); }); $('#editor').hidden = true; $('#login').hidden = false; $('#status').textContent = ''; });
   document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => {
-    document.querySelectorAll('[data-tab]').forEach(tab => { const selected = tab === button; tab.setAttribute('aria-selected', String(selected)); $('#' + tab.dataset.tab).hidden = !selected; });
+    document.querySelectorAll('[data-tab]').forEach(tab => { const selected = tab === button; tab.setAttribute('aria-pressed', String(selected)); $('#' + tab.dataset.tab).hidden = !selected; });
   }));
   $('#news-form').addEventListener('submit', event => {
     event.preventDefault();
@@ -142,7 +163,7 @@
         if (!image && editing.news.image) { item.image = editing.news.image; item.imageAlt = editing.news.imageAlt || item.title; }
         data.news[index] = item;
       } else data.news.unshift(item);
-      await save('news'); render('news'); form.reset(); editing.news = null; form.querySelector('button').textContent = 'Опубликовать новость';
+      await save('news'); render('news'); resetForm('news');
     }, 'Новость опубликована.');
   });
   $('#gallery-form').addEventListener('submit', event => {
@@ -157,8 +178,47 @@
         if (index < 0) throw new Error('Фотография уже изменилась. Обновите страницу.');
         data.gallery[index] = item;
       } else data.gallery.unshift(item);
-      await save('gallery'); render('gallery'); form.reset(); editing.gallery = null; form.elements.image.required = true; form.querySelector('button').textContent = 'Опубликовать фотографию';
+      if (!item.src) throw new Error('Выберите фотографию');
+      await save('gallery'); render('gallery'); resetForm('gallery');
     }, 'Фотография опубликована.');
   });
-  $('#news-form [name=date]').value = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  function resetForm(kind) {
+    const form = $('#' + kind + '-form');
+    form.reset();
+    editing[kind] = null;
+    form.elements.image.required = kind === 'gallery';
+    form.querySelector('button').textContent = { news: 'Опубликовать новость', gallery: 'Опубликовать фотографию', announcements: 'Опубликовать афишу' }[kind];
+    form.querySelector('[data-cancel]').hidden = true;
+    if (kind === 'news') form.elements.date.value = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  }
+  for (const kind of kinds) {
+    const cancel = document.createElement('button');
+    cancel.type = 'button'; cancel.className = 'secondary'; cancel.dataset.cancel = '';
+    cancel.textContent = 'Отменить редактирование'; cancel.hidden = true;
+    cancel.addEventListener('click', () => resetForm(kind));
+    $('#' + kind + '-form').append(cancel);
+    resetForm(kind);
+  }
+  $('#announcements-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const values = new FormData(form);
+    const original = editing.announcements;
+    perform(async () => {
+      const href = values.get('href').trim();
+      const url = new URL(href, location.href);
+      if (!['https:', 'http:'].includes(url.protocol)) throw new Error('Укажите ссылку https://… или раздел сайта, например #booking');
+      await load('announcements');
+      const index = original ? data.announcements.findIndex(entry => JSON.stringify(entry) === JSON.stringify(original)) : -1;
+      if (original && index < 0) throw new Error('Афиша уже изменилась. Откройте её заново.');
+      const item = { ...original };
+      for (const name of ['label', 'title', 'text', 'button', 'theme', 'until']) item[name] = values.get(name).trim();
+      item.href = href;
+      const image = await upload(values.get('image'));
+      if (image) { item.image = image; item.imageAlt = item.title; }
+      if (original) data.announcements[index] = item;
+      else data.announcements.unshift(item);
+      await save('announcements'); render('announcements'); resetForm('announcements');
+    }, 'Афиши обновлены.');
+  });
 })();
