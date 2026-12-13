@@ -3,6 +3,7 @@
   const api = 'https://api.github.com/repos/' + repo;
   const $ = selector => document.querySelector(selector);
   $('#editor').append($('#announcements'));
+  $('#editor').append($('#teacher'));
   let token = '';
   let data = {};
   let files = {};
@@ -10,6 +11,16 @@
   const variables = { news: 'SITE_NEWS', gallery: 'SITE_GALLERY', announcements: 'SITE_ANNOUNCEMENTS' };
   let editing = { news: null, gallery: null, announcements: null };
   let busy = false;
+  let retainedNewsPhotos = [];
+  let teacherFile;
+  const uploadedFiles = new WeakMap();
+  async function loadTeacher() {
+    teacherFile = await request('/contents/teacher.json');
+    const profile = JSON.parse(decode(teacherFile.content));
+    const preview = $('#teacher-preview');
+    preview.hidden = !profile.image;
+    if (profile.image) preview.src = '../' + profile.image;
+  }
   if (!window.isSecureContext) {
     $('#connect').disabled = true;
     $('#token').disabled = true;
@@ -69,6 +80,7 @@
   }
   async function upload(file) {
     if (!file || !file.size) return '';
+    if (uploadedFiles.has(file)) return uploadedFiles.get(file);
     if (!['image/jpeg','image/png','image/webp'].includes(file.type)) throw new Error('Выберите изображение JPG, PNG или WebP');
     if (file.size > 8 * 1024 * 1024) throw new Error('Размер изображения должен быть не больше 8 МБ');
     const suffix = { 'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp' }[file.type];
@@ -80,6 +92,7 @@
       reader.readAsDataURL(file);
     });
     await request('/contents/' + name, { method: 'PUT', body: JSON.stringify({ message: 'Добавить фотографию', content: base64 }) });
+    uploadedFiles.set(file, name);
     return name;
   }
   function render(kind) {
@@ -88,7 +101,7 @@
     if (!data[kind].length) { list.textContent = 'Пока нет публикаций.'; return; }
     data[kind].forEach((item, index) => {
       const row = document.createElement('div'); row.className = 'item';
-      const imagePath = kind === 'gallery' ? item.src : item.image;
+      const imagePath = kind === 'gallery' ? item.src : kind === 'news' ? window.newsPhotos(item)[0] : item.image;
       if (imagePath) { const image = document.createElement('img'); image.src = '../' + imagePath; image.alt = ''; row.append(image); }
       const info = document.createElement('div');
       const title = document.createElement('strong'); title.textContent = item.title;
@@ -104,7 +117,11 @@
         if (kind === 'announcements') {
           for (const name of ['label', 'text', 'button', 'href', 'theme', 'until']) form.elements[name].value = item[name] || (name === 'theme' ? 'blue' : '');
         }
-        if (kind === 'news') { form.elements.date.value = item.date; form.elements.text.value = item.text || ''; }
+        if (kind === 'news') {
+          form.elements.date.value = item.date; form.elements.text.value = item.text || '';
+          retainedNewsPhotos = window.newsPhotos(item);
+          renderNewsPhotos();
+        }
         form.elements.image.required = false;
         form.querySelector('button').textContent = 'Сохранить изменения';
         form.querySelector('[data-cancel]').hidden = false;
@@ -138,29 +155,39 @@
     try {
       const identity = await fetch('https://api.github.com/user', { headers: { Authorization: 'Bearer ' + token } });
       if (!identity.ok) throw new Error('Ключ недействителен или срок его действия истёк');
-      await Promise.all(kinds.map(load));
+      await Promise.all([...kinds.map(load), loadTeacher()]);
       $('#token').value = '';
       $('#login').hidden = true; $('#editor').hidden = false; $('#login-status').textContent = '';
       kinds.forEach(render);
     } catch (error) { token = ''; $('#login-status').textContent = 'Не удалось войти: ' + error.message; }
     finally { $('#connect').disabled = false; }
   });
-  $('#logout').addEventListener('click', () => { token = ''; data = {}; files = {}; kinds.forEach(kind => { resetForm(kind); $('#' + kind + '-list').replaceChildren(); }); $('#editor').hidden = true; $('#login').hidden = false; $('#status').textContent = ''; });
+  $('#logout').addEventListener('click', () => { token = ''; data = {}; files = {}; kinds.forEach(kind => { resetForm(kind); $('#' + kind + '-list').replaceChildren(); }); $('#teacher-form').reset(); $('#teacher-preview').hidden = true; $('#teacher-preview').removeAttribute('src'); teacherFile = null; $('#editor').hidden = true; $('#login').hidden = false; $('#status').textContent = ''; });
   document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => {
     document.querySelectorAll('[data-tab]').forEach(tab => { const selected = tab === button; tab.setAttribute('aria-pressed', String(selected)); $('#' + tab.dataset.tab).hidden = !selected; });
   }));
   $('#news-form').addEventListener('submit', event => {
     event.preventDefault();
     const form = event.currentTarget;
+    const values = new FormData(form);
+    const original = editing.news;
+    const retained = [...retainedNewsPhotos];
     perform(async () => {
-      const values = new FormData(form); await load('news');
+      await load('news');
+      const index = original ? data.news.findIndex(entry => JSON.stringify(entry) === JSON.stringify(original)) : -1;
+      if (original && index < 0) throw new Error('Новость уже изменилась. Откройте её заново.');
       const image = await upload(values.get('image'));
-      const item = { date: values.get('date'), category: values.get('category') || 'Новость', title: values.get('title'), text: values.get('text') };
-      if (image) { item.image = image; item.imageAlt = item.title; }
-      if (editing.news) {
-        const index = data.news.findIndex(entry => JSON.stringify(entry) === JSON.stringify(editing.news));
-        if (index < 0) throw new Error('Новость уже изменилась. Обновите страницу.');
-        if (!image && editing.news.image) { item.image = editing.news.image; item.imageAlt = editing.news.imageAlt || item.title; }
+      const photos = retained;
+      if (image) photos.splice(0, 1, image);
+      for (const file of values.getAll('extraImages')) {
+        const path = await upload(file);
+        if (path) photos.push(path);
+      }
+      const uniquePhotos = [...new Set(photos)];
+      const item = { ...original, date: values.get('date'), category: values.get('category') || 'Новость', title: values.get('title'), text: values.get('text'), images: uniquePhotos.slice(1) };
+      if (uniquePhotos.length) { item.image = uniquePhotos[0]; item.imageAlt = original?.image === item.image ? original.imageAlt || item.title : item.title; }
+      else { delete item.image; delete item.imageAlt; }
+      if (original) {
         data.news[index] = item;
       } else data.news.unshift(item);
       await save('news'); render('news'); resetForm('news');
@@ -189,8 +216,45 @@
     form.elements.image.required = kind === 'gallery';
     form.querySelector('button').textContent = { news: 'Опубликовать новость', gallery: 'Опубликовать фотографию', announcements: 'Опубликовать афишу' }[kind];
     form.querySelector('[data-cancel]').hidden = true;
-    if (kind === 'news') form.elements.date.value = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    if (kind === 'news') {
+      form.elements.date.value = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      retainedNewsPhotos = []; renderNewsPhotos();
+    }
   }
+  function renderNewsPhotos() {
+    const container = $('#news-photos');
+    container.replaceChildren();
+    for (const [index, path] of retainedNewsPhotos.entries()) {
+      const row = document.createElement('div'); row.className = 'item';
+      const image = document.createElement('img'); image.src = '../' + path; image.alt = 'Сохранённое фото новости';
+      const label = document.createElement('span'); label.textContent = index === 0 ? 'Главное фото' : 'Дополнительное фото';
+      const remove = document.createElement('button'); remove.type = 'button'; remove.textContent = 'Убрать из новости';
+      remove.addEventListener('click', () => { retainedNewsPhotos.splice(index, 1); renderNewsPhotos(); });
+      row.append(image, label);
+      if (index > 0) {
+        const main = document.createElement('button'); main.type = 'button'; main.textContent = 'Сделать главным';
+        main.addEventListener('click', () => { retainedNewsPhotos.splice(index, 1); retainedNewsPhotos.unshift(path); renderNewsPhotos(); });
+        row.append(main);
+      }
+      row.append(remove); container.append(row);
+    }
+  }
+  $('#teacher-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const file = form.elements.image.files[0];
+    perform(async () => {
+      if (!file?.size) throw new Error('Выберите портрет');
+      const expectedSha = teacherFile.sha;
+      const profile = JSON.parse(decode(teacherFile.content));
+      const image = await upload(file);
+      const result = await request('/contents/teacher.json', { method: 'PUT', body: JSON.stringify({ message: 'Обновить портрет педагога', sha: expectedSha, content: encode(JSON.stringify({ ...profile, image }, null, 2)) }) });
+      teacherFile = { path: 'teacher.json', sha: result.content.sha, content: encode(JSON.stringify({ ...profile, image })) };
+      $('#teacher-preview').src = '../' + image;
+      $('#teacher-preview').hidden = false;
+      form.reset();
+    }, 'Портрет сохранён.');
+  });
   for (const kind of kinds) {
     const cancel = document.createElement('button');
     cancel.type = 'button'; cancel.className = 'secondary'; cancel.dataset.cancel = '';
