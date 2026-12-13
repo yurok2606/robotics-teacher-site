@@ -16,8 +16,9 @@ window.SITE_ANNOUNCEMENTS = [
     "text": "Младшая группа 8–10 лет, средняя 11–13 лет и старшая 14–17 лет. Узнайте, чему будем учиться.",
     "button": "Посмотреть модули",
     "href": "#classes",
-    "image": "assets/robot-prototype.png",
-    "imageAlt": "Иллюстрация мобильного робота",
-    "theme": "orange"
+    "image": "assets/photo-91d46f8d-8702-46ae-9b40-31cf5f8bd993.jpg",
+    "imageAlt": "Три возраста. Множество идей.",
+    "theme": "orange",
+    "until": ""
   }
 ];
