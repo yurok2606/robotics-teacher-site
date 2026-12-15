@@ -4,6 +4,7 @@
   const $ = selector => document.querySelector(selector);
   $('#editor').append($('#announcements'));
   $('#editor').append($('#teacher'));
+  if ($('#settings')) $('#editor').append($('#settings'));
   let token = '';
   let data = {};
   let files = {};
@@ -155,14 +156,14 @@
     try {
       const identity = await fetch('https://api.github.com/user', { headers: { Authorization: 'Bearer ' + token } });
       if (!identity.ok) throw new Error('Ключ недействителен или срок его действия истёк');
-      await Promise.all([...kinds.map(load), loadTeacher()]);
+      await Promise.all([...kinds.map(load), loadTeacher(), loadSettings()]);
       $('#token').value = '';
       $('#login').hidden = true; $('#editor').hidden = false; $('#login-status').textContent = '';
       kinds.forEach(render);
     } catch (error) { token = ''; $('#login-status').textContent = 'Не удалось войти: ' + error.message; }
     finally { $('#connect').disabled = false; }
   });
-  $('#logout').addEventListener('click', () => { token = ''; data = {}; files = {}; kinds.forEach(kind => { resetForm(kind); $('#' + kind + '-list').replaceChildren(); }); $('#teacher-form').reset(); $('#teacher-preview').hidden = true; $('#teacher-preview').removeAttribute('src'); teacherFile = null; $('#editor').hidden = true; $('#login').hidden = false; $('#status').textContent = ''; });
+  $('#logout').addEventListener('click', () => { token = ''; data = {}; files = {}; kinds.forEach(kind => { resetForm(kind); $('#' + kind + '-list').replaceChildren(); }); $('#teacher-form').reset(); if ($('#settings-form')) $('#settings-form').reset(); settingsFile = null; $('#teacher-preview').hidden = true; $('#teacher-preview').removeAttribute('src'); teacherFile = null; $('#editor').hidden = true; $('#login').hidden = false; $('#status').textContent = ''; });
   document.querySelectorAll('[data-tab]').forEach(button => button.addEventListener('click', () => {
     document.querySelectorAll('[data-tab]').forEach(tab => { const selected = tab === button; tab.setAttribute('aria-pressed', String(selected)); $('#' + tab.dataset.tab).hidden = !selected; });
   }));
@@ -284,5 +285,32 @@
       else data.announcements.unshift(item);
       await save('announcements'); render('announcements'); resetForm('announcements');
     }, 'Афиши обновлены.');
+  });
+  let settingsFile = null;
+  async function loadSettings() {
+    const form = $('#settings-form'); if (!form) return;
+    settingsFile = await request('/contents/content-settings.json');
+    const settings = JSON.parse(decode(settingsFile.content));
+    for (const name of ['duration','frequency','groupSize','price','intro','equipment','preparation']) form.elements[name].value = settings.conditions?.[name] || '';
+    form.elements.contactLabel.value = settings.contact?.label || '';
+    form.elements.contactUrl.value = settings.contact?.url || '';
+    (settings.directions || []).slice(0,5).forEach((direction,index) => {form.elements['direction'+index].value = direction.description || '';});
+  }
+  if ($('#settings-form')) $('#settings-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const values = new FormData(event.currentTarget);
+    perform(async () => {
+      if (!settingsFile) throw new Error('Войдите заново, чтобы загрузить сведения сайта');
+      const contactUrl = String(values.get('contactUrl') || '').trim();
+      if (contactUrl) {const url = new URL(contactUrl, location.href); if (!['https:','tel:'].includes(url.protocol)) throw new Error('Допустимы https://…, tel:… или #booking');}
+      const settings = JSON.parse(decode(settingsFile.content));
+      settings.conditions = {...settings.conditions};
+      for (const name of ['duration','frequency','groupSize','price','intro','equipment','preparation']) settings.conditions[name] = String(values.get(name) || '').trim();
+      settings.contact = { label:String(values.get('contactLabel') || '').trim(), url:contactUrl };
+      settings.directions = (settings.directions || []).map((direction,index) => ({...direction,description:String(values.get('direction'+index) || '').trim()}));
+      const content = encode(JSON.stringify(settings, null, 2));
+      const response = await request('/contents/content-settings.json', {method:'PUT',body:JSON.stringify({message:'Обновить условия и направления занятий',sha:settingsFile.sha,content})});
+      settingsFile = {...settingsFile,sha:response.content.sha,content};
+    }, 'Сведения сайта сохранены.');
   });
 })();

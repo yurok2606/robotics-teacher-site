@@ -64,13 +64,14 @@ if (!news.length) {
     category.textContent = item.category || 'НОВОСТЬ';
     const summary = document.createElement('p');
     summary.className = 'journal-summary';
-    summary.textContent = item.text || '';
+    summary.textContent = (item.text || '').length > 190 ? item.text.slice(0, 187).trimEnd() + '…' : item.text || '';
     const copy = document.createElement('div');
     copy.className = 'journal-copy';
     const meta = document.createElement('div');
     meta.className = 'journal-meta';
     meta.append(date, category);
     copy.append(meta, title, summary);
+    const read = document.createElement('button'); read.type = 'button'; read.className = 'text-link news-read'; read.textContent = 'Читать полностью ↗'; read.dataset.newsIndex = index; copy.append(read);
     if (photos.length) {
       const media = document.createElement('div');
       media.className = 'journal-media';
@@ -83,7 +84,7 @@ if (!news.length) {
       mainPhoto.className = 'journal-cover';
       mainPhoto.setAttribute('aria-label', 'Открыть главное фото: ' + item.title);
       mainPhoto.append(cover);
-      mainPhoto.addEventListener('click', () => openPhoto(cover.src, cover.alt));
+      mainPhoto.addEventListener('click', () => openPhoto(cover.src, cover.alt, photos.map(src => ({src, title:item.title}))));
       media.append(mainPhoto);
       if (photos.length > 1) {
         const thumbnails = document.createElement('div');
@@ -119,35 +120,53 @@ const galleryGrid = document.getElementById('gallery-grid');
 const galleryDialog = document.getElementById('gallery-dialog');
 const dialogImage = galleryDialog.querySelector('img');
 const dialogCaption = galleryDialog.querySelector('p');
-function openPhoto(src, caption) {
-  dialogImage.src = src;
-  dialogImage.alt = caption;
-  dialogCaption.textContent = caption;
-  galleryDialog.showModal();
+let photoCollection = [];
+let photoPosition = 0;
+function showPhoto() {
+  const item = photoCollection[photoPosition];
+  if (!item) return;
+  dialogImage.src = item.src; dialogImage.alt = item.title || '';
+  dialogCaption.textContent = item.title || '';
+  document.getElementById('photo-counter').textContent = `${photoPosition + 1} / ${photoCollection.length}`;
+  document.getElementById('photo-prev').disabled = photoCollection.length < 2;
+  document.getElementById('photo-next').disabled = photoCollection.length < 2;
 }
-for (const item of galleryImages) {
-  const tile = document.createElement('button');
-  tile.type = 'button';
-  tile.className = 'gallery-item';
-  tile.setAttribute('aria-label', `Открыть фото: ${item.title}`);
-  const image = document.createElement('img');
-  image.src = item.src;
-  image.alt = item.title;
-  image.loading = 'lazy';
-  const caption = document.createElement('span');
-  caption.className = 'gallery-caption';
-  const title = document.createElement('span');
-  title.textContent = item.title;
-  const category = document.createElement('small');
-  category.className = 'mono';
-  category.textContent = item.category;
-  caption.append(title, category);
-  tile.append(image, caption);
-  tile.addEventListener('click', () => {
-    openPhoto(item.src, `${item.title} · ${item.category}`);
-  });
-  galleryGrid.append(tile);
+function openPhoto(src, caption, collection = [{src, title:caption}]) {
+  photoCollection = collection;
+  photoPosition = Math.max(0, collection.findIndex(item => item.src === src));
+  showPhoto(); if (!galleryDialog.open) galleryDialog.showModal();
 }
+function movePhoto(direction) {
+  if (!photoCollection.length) return;
+  photoPosition = (photoPosition + direction + photoCollection.length) % photoCollection.length; showPhoto();
+}
+document.getElementById('photo-prev').addEventListener('click', () => movePhoto(-1));
+document.getElementById('photo-next').addEventListener('click', () => movePhoto(1));
+galleryDialog.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') { event.preventDefault(); movePhoto(event.key === 'ArrowLeft' ? -1 : 1); }
+});
+function renderGallery(category = '') {
+  galleryGrid.replaceChildren();
+  const visible = galleryImages.filter(item => !category || (item.category || 'Без категории') === category);
+  for (const item of visible) {
+    const tile = document.createElement('button'); tile.type = 'button'; tile.className = 'gallery-item';
+    tile.setAttribute('aria-label', `Открыть фото: ${item.title}`);
+    const image = document.createElement('img'); image.src = item.src; image.alt = item.title; image.loading = 'lazy';
+    const caption = document.createElement('span'); caption.className = 'gallery-caption';
+    const title = document.createElement('span'); title.textContent = item.title;
+    const label = document.createElement('small'); label.textContent = item.category || '';
+    caption.append(title, label); tile.append(image, caption);
+    tile.addEventListener('click', () => openPhoto(item.src, item.title, visible)); galleryGrid.append(tile);
+  }
+  if (!visible.length) { const empty = document.createElement('p'); empty.textContent = 'Фотографии скоро появятся.'; galleryGrid.append(empty); }
+}
+const filterBar = document.getElementById('gallery-filters');
+for (const category of ['', ...new Set(galleryImages.map(item => item.category || 'Без категории'))]) {
+  const button = document.createElement('button'); button.type = 'button'; button.textContent = category || 'Все фотографии'; button.setAttribute('aria-pressed', String(!category));
+  button.addEventListener('click', () => { filterBar.querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button))); renderGallery(category); }); filterBar.append(button);
+}
+renderGallery();
+
 galleryDialog.querySelector('.gallery-close').addEventListener('click', () => galleryDialog.close());
 galleryDialog.addEventListener('click', (event) => {
   if (event.target === galleryDialog) galleryDialog.close();
