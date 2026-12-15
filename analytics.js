@@ -7,9 +7,9 @@
   window.ym.l = Date.now();
   const tag = document.createElement('script');
   tag.async = true;
-  tag.src = 'https://mc.yandex.ru/metrika/tag.js';
+  tag.src = 'https://mc.yandex.ru/metrika/tag.js?id=' + counterId;
   document.head.append(tag);
-  window.ym(Number(counterId), 'init', { trackLinks: true, accurateTrackBounce: true, clickmap: false, webvisor: false });
+  window.ym(Number(counterId), 'init', { ssr: true, webvisor: true, clickmap: true, ecommerce: 'dataLayer', referrer: document.referrer, url: location.href, accurateTrackBounce: true, trackLinks: true });
   const goal = name => window.ym(Number(counterId), 'reachGoal', name);
   document.addEventListener('click', event => {
     const link = event.target.closest('a[href]');
