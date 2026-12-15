@@ -7,7 +7,7 @@ const observer = new IntersectionObserver((entries) => {
   }
 }, { threshold: 0.12 });
 
-document.querySelectorAll('.section-heading, .skill-card, .class-card, .project-card, .teacher-copy, .process-steps, .booking-panel').forEach((element, index) => {
+document.querySelectorAll('.section-heading, .skill-card, .class-card, .project-card, .teacher-copy, .process-steps, .booking-panel, .direction-list details, .teacher-credentials, .hero-photo').forEach((element, index) => {
   element.classList.add('reveal');
   element.style.transitionDelay = `${Math.min(index % 3, 2) * 80}ms`;
   observer.observe(element);
@@ -169,3 +169,32 @@ if (formUrl) {
     // Keep the setup placeholder visible until a valid Yandex Forms URL is added.
   }
 }
+
+// Native scrolling stays under the visitor's control; decorative layers follow it.
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+const backgroundObjects = [...document.querySelectorAll('.background-object')];
+const scrollProgress = document.querySelector('.scroll-progress');
+let scrollFrame = 0;
+function paintScrollScene() {
+  scrollFrame = 0;
+  if (motionPreference.matches) {
+    backgroundObjects.forEach(element => { element.style.transform = ''; });
+    return;
+  }
+  const offset = window.scrollY;
+  const range = document.documentElement.scrollHeight - window.innerHeight;
+  if (scrollProgress) scrollProgress.style.transform = `scaleX(${range > 0 ? Math.min(1, Math.max(0, offset / range)) : 0})`;
+  backgroundObjects.forEach(element => {
+    const depth = Number(element.dataset.depth) || 0;
+    const travel = Math.sin(offset / 1100) * depth * 700;
+    const rotation = offset * depth * 0.045;
+    element.style.transform = `translate3d(0, ${travel}px, 0) rotate(${rotation}deg)`;
+  });
+}
+function scheduleScrollScene() {
+  if (!scrollFrame) scrollFrame = window.requestAnimationFrame(paintScrollScene);
+}
+window.addEventListener('scroll', scheduleScrollScene, { passive: true });
+window.addEventListener('resize', scheduleScrollScene, { passive: true });
+motionPreference.addEventListener('change', scheduleScrollScene);
+paintScrollScene();

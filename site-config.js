@@ -1,2 +1,2 @@
 // Публичная ссылка анкеты набора в Яндекс Формах.
-window.YANDEX_FORM_URL = 'https://forms.yandex.ru/u/6b084cf92c4f893d312c8364?iframe=1';
+window.YANDEX_FORM_URL = 'https://forms.yandex.ru/u/6b21769f49af474f119d714f?iframe=1';
