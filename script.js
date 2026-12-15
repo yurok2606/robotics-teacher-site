@@ -26,6 +26,7 @@ nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () =>
   menuButton.setAttribute('aria-label', 'Открыть меню');
   nav.classList.remove('is-open');
 }));
+document.addEventListener('keydown', event => {if(event.key === 'Escape' && nav.classList.contains('is-open')){menuButton.click();menuButton.focus();}});
 
 document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -192,6 +193,7 @@ if (formUrl) {
 // Native scrolling stays under the visitor's control; decorative layers follow it.
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const backgroundObjects = [...document.querySelectorAll('.background-object')];
+const smallScreen = window.matchMedia('(max-width: 760px)');
 const scrollProgress = document.querySelector('.scroll-progress');
 let scrollFrame = 0;
 function paintScrollScene() {
@@ -205,8 +207,8 @@ function paintScrollScene() {
   if (scrollProgress) scrollProgress.style.transform = `scaleX(${range > 0 ? Math.min(1, Math.max(0, offset / range)) : 0})`;
   backgroundObjects.forEach(element => {
     const depth = Number(element.dataset.depth) || 0;
-    const travel = Math.sin(offset / 1100) * depth * 700;
-    const rotation = offset * depth * 0.045;
+    const travel = smallScreen.matches ? 0 : Math.sin(offset / 1100) * depth * 700;
+    const rotation = smallScreen.matches ? 0 : offset * depth * 0.045;
     element.style.transform = `translate3d(0, ${travel}px, 0) rotate(${rotation}deg)`;
   });
 }

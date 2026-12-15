@@ -42,6 +42,13 @@
     for (const paragraph of (item.text || '').split(/\n\s*\n/)) {const p=document.createElement('p');p.textContent=paragraph;body.append(p);} article.append(body);
     dialog.showModal(); dialog.scrollTop=0; close.focus();
   });
+  // Photo swipes keep vertical scrolling and pinch zoom available.
+  for (const [surface, previous, next] of [[document.querySelector('#gallery-dialog > img'), () => document.getElementById('photo-prev').click(), () => document.getElementById('photo-next').click()], [article, () => article.querySelector('[aria-label="Предыдущее фото новости"]')?.click(), () => article.querySelector('[aria-label="Следующее фото новости"]')?.click()]]) {
+    let start = null;
+    surface.addEventListener('touchstart', event => {if(surface===article && !event.target.matches('.article-photo')){start=null;return;}start = event.touches.length === 1 ? {x:event.touches[0].clientX,y:event.touches[0].clientY} : null;}, {passive:true});
+    surface.addEventListener('touchend', event => {if(!start)return;const touch=event.changedTouches[0];const dx=touch.clientX-start.x,dy=touch.clientY-start.y;start=null;if(Math.abs(dx)>55 && Math.abs(dx)>Math.abs(dy)*1.5){dx<0?next():previous();}}, {passive:true});
+    surface.addEventListener('touchcancel', () => {start=null;}, {passive:true});
+  }
   fetch('content-settings.json', {cache:'no-cache'}).then(response => response.ok ? response.json() : null).then(settings => {
     if (!settings) return;
     const labels={duration:'Продолжительность',frequency:'Как часто',groupSize:'В группе',price:'Стоимость',intro:'Первое знакомство',equipment:'Оборудование',preparation:'Подготовка'};
