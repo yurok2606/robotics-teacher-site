@@ -1,22 +1,22 @@
 window.SITE_GALLERY = [
   {
     "src": "assets/photo-483d07f4-a83a-4f03-a025-45c431afdbd5.jpg",
-    "title": "Сборка робота",
+    "title": "Учебный робот",
     "category": "МАСТЕРСКАЯ"
   },
   {
-    "src": "assets/robot-prototype.png",
-    "title": "Первый прототип",
+    "src": "assets/robotics-realistic.jpg",
+    "title": "Механизмы и датчики",
     "category": "КОНСТРУИРОВАНИЕ"
   },
   {
-    "src": "assets/robotics-build.png",
-    "title": "Работа с датчиками",
+    "src": "assets/modeling-realistic.jpg",
+    "title": "3D-модель и чертёж",
     "category": "ЭКСПЕРИМЕНТ"
   },
   {
-    "src": "assets/robot-test.png",
-    "title": "Испытание модели",
+    "src": "assets/coding-realistic.jpg",
+    "title": "Программирование",
     "category": "ТЕСТИРОВАНИЕ"
   }
 ];
