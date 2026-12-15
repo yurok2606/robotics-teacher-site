@@ -33,12 +33,11 @@ fetch('teacher.json')
   .then(response => response.ok ? response.json() : null)
   .then(profile => {
     if (!profile?.image) return;
-    const placeholder = document.querySelector('.portrait-placeholder');
-    const portrait = document.createElement('img');
-    portrait.className = 'teacher-photo';
-    portrait.alt = 'Шишкин Юрий Александрович — педагог по робототехнике';
-    portrait.onload = () => placeholder.replaceWith(portrait);
-    portrait.src = profile.image;
+    document.querySelectorAll('[data-teacher-photo]').forEach(image => {
+      const portrait = new Image();
+      portrait.onload = () => { image.src = profile.image; };
+      portrait.src = profile.image;
+    });
   })
   .catch(() => { /* Keep the portrait placeholder if the profile cannot load. */ });
 
